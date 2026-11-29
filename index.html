@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Dues</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14392C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Dues">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3EF; --surface:#FFFFFF; --ink:#13231D; --muted:#5B6B64; --line:#D6E0DA; --chip:#E3ECE6;
+  --note:#14392C; --note2:#1E4D3C; --note-ink:#F4EFD9; --gold:#C9A227;
+  --late:#C2412D; --late-bg:#F8E4DF; --soon:#A9650A; --soon-bg:#FBEFD9; --ok:#1F8A5B; --ok-bg:#DDF1E6;
+  --primary:#14392C; --primary-ink:#FFFFFF;
+  --tabbar:64px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0C1512; --surface:#15211C; --ink:#E6EFEA; --muted:#93A69D; --line:#24352D; --chip:#1D2D26;
+    --note:#123326; --note2:#1A4535; --note-ink:#F4EFD9; --gold:#D9B441;
+    --late:#EF7A66; --late-bg:#3A1C17; --soon:#E8A845; --soon-bg:#35270F; --ok:#5CCB95; --ok-bg:#15352A;
+    --primary:#D9B441; --primary-ink:#14231D;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Readex Pro",-apple-system,BlinkMacSystemFont,"Segoe UI","Geeza Pro",Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.45; font-size:16px;
+  min-height:100vh; padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 96px);
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{
+  position:sticky; top:0; z-index:20;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.top h1{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
+.hbtns{display:flex;gap:8px}
+.hbtns .iconbtn{width:36px;height:36px}
+.lang{min-width:44px;height:36px;padding:0 12px;border-radius:18px;background:var(--chip);font-weight:500;font-size:.95rem}
+main{max-width:620px;margin:0 auto;padding:4px 16px 0}
+
+.month{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.month span{font-weight:500;font-size:1.05rem}
+.iconbtn{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--chip)}
+.iconbtn svg{width:20px;height:20px}
+[dir=rtl] .flip svg{transform:scaleX(-1)}
+
+/* Banknote */
+.note{
+  position:relative; overflow:hidden; border-radius:22px; color:var(--note-ink);
+  padding:22px 20px 18px;
+  background:
+    repeating-radial-gradient(circle at 88% -10%, transparent 0 9px, rgba(201,162,39,.13) 9px 10px),
+    repeating-radial-gradient(circle at 0% 120%, transparent 0 13px, rgba(201,162,39,.09) 13px 14px),
+    linear-gradient(160deg,var(--note2),var(--note));
+}
+.note::after{content:"";position:absolute;inset:8px;border-radius:16px;border:1px dashed rgba(201,162,39,.45);pointer-events:none}
+.note .lbl{font-size:.92rem;opacity:.85}
+.note .big{font-size:clamp(2.3rem,11vw,3.3rem);font-weight:600;line-height:1.1;margin:4px 0 2px;letter-spacing:-.02em}
+.note .big.neg{color:#FFB4A6}
+.note .cur{font-size:.45em;font-weight:400;opacity:.8;margin-inline-start:.25em}
+.note .warn{display:inline-block;font-size:.8rem;background:rgba(255,180,166,.18);color:#FFC9BE;padding:2px 10px;border-radius:10px;margin-top:2px}
+.note-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(244,239,217,.18)}
+.note-grid div small{display:block;font-size:.78rem;opacity:.72}
+.note-grid div b{font-weight:500;font-size:1.05rem}
+.note-actions{display:flex;gap:10px;margin-top:16px;position:relative;z-index:1}
+.note-actions button{flex:1;height:46px;border-radius:14px;font-weight:500}
+.n-in{background:rgba(244,239,217,.14);color:var(--note-ink)}
+.n-out{background:var(--gold);color:#14231D}
+.empty-note{margin-top:10px;font-size:.9rem;opacity:.85}
+
+h2{font-size:1.05rem;font-weight:600;margin:26px 2px 10px}
+.hint{color:var(--muted);font-size:.92rem;padding:2px}
+.panel{background:var(--surface);border-radius:18px;border:1px solid var(--line);padding:16px}
+.allclear{display:flex;gap:12px;align-items:center;color:var(--ok);background:var(--ok-bg);border-radius:14px;padding:14px 16px;font-size:.95rem}
+
+/* Credit card */
+.cc{
+  position:relative; overflow:hidden; border-radius:22px; color:#EEF0F7; padding:20px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(140,160,220,.22), transparent 60%),
+    linear-gradient(135deg,#2A3658,#161D31);
+}
+.cc .chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#E7C766,#B48B1F);position:relative;margin-bottom:16px}
+.cc .chip::before{content:"";position:absolute;inset:8px 0;border-top:1px solid rgba(0,0,0,.25);border-bottom:1px solid rgba(0,0,0,.25)}
+.cc .cc-top{display:flex;justify-content:space-between;align-items:flex-start}
+.cc .cc-name{font-size:.9rem;opacity:.8}
+.cc .lbl{font-size:.9rem;opacity:.8}
+.cc .big{font-size:clamp(2.1rem,10vw,3rem);font-weight:600;line-height:1.1;margin:2px 0 4px;letter-spacing:-.02em}
+.cc .big.neg{color:#FFB4A6}
+.cc .cur{font-size:.45em;font-weight:400;opacity:.8;margin-inline-start:.25em}
+.cc .sub{font-size:.88rem;opacity:.8}
+.cc .usebar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);margin-top:14px;overflow:hidden}
+.cc .usebar i{display:block;height:100%;background:#E7C766;border-radius:4px}
+.cc .usetxt{display:flex;justify-content:space-between;font-size:.8rem;opacity:.75;margin-top:6px}
+.cc-actions{display:flex;gap:10px;margin-top:16px}
+.cc-actions button{flex:1;height:46px;border-radius:14px;font-weight:500}
+.cc-a1{background:rgba(255,255,255,.12);color:#EEF0F7}
+.cc-a2{background:#E7C766;color:#161D31}
+.ccmini{width:100%;display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#2A3658,#161D31);color:#EEF0F7;text-align:start}
+.ccmini .chip{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#E7C766,#B48B1F);flex-shrink:0}
+.ccmini .m{flex:1;min-width:0}
+.ccmini small{display:block;font-size:.78rem;opacity:.75}
+.ccmini b{font-weight:600}
+.ccmini .chev{width:18px;height:18px;opacity:.7}
+[dir=rtl] .ccmini .chev{transform:scaleX(-1)}
+.r-a.minus{color:var(--late)}
+
+/* Where it went */
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--chip);margin-bottom:14px}
+.split i{display:block;height:100%}
+.legend .lg{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.legend .lg:first-child{border-top:0}
+.legend .lg span:nth-child(2){flex:1}
+.legend .lg b{font-weight:500}
+.legend .lg small{color:var(--muted);width:3.2em;text-align:end}
+.dot{width:10px;height:10px;border-radius:5px;flex-shrink:0;display:inline-block}
+
+/* Type chip */
+.tchip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;padding:1px 8px 1px 6px;border-radius:9px;background:var(--chip);color:var(--muted);vertical-align:2px;margin-inline-start:4px;white-space:nowrap}
+.tchip .dot{width:7px;height:7px}
+
+/* Dues */
+.due{
+  background:var(--surface); border:1px solid var(--line); border-radius:16px;
+  padding:14px 14px 12px; margin-bottom:10px; position:relative;
+  border-inline-start:5px solid var(--line);
+}
+.due.st-late{border-inline-start-color:var(--late)}
+.due.st-soon{border-inline-start-color:var(--soon)}
+.due.st-later{border-inline-start-color:var(--ok)}
+.due.st-done{opacity:.65}
+.due-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.due-main{flex:1;min-width:0;text-align:start}
+.due-name{font-weight:500;font-size:1.02rem;overflow-wrap:anywhere}
+.due-meta{color:var(--muted);font-size:.86rem;margin-top:2px;overflow-wrap:anywhere}
+.due-side{text-align:end;flex-shrink:0}
+.due-amt{font-weight:600}
+.pill{display:inline-block;font-size:.76rem;padding:2px 9px;border-radius:9px;margin-top:4px;white-space:nowrap}
+.pill.late{background:var(--late-bg);color:var(--late)}
+.pill.soon{background:var(--soon-bg);color:var(--soon)}
+.pill.later{background:var(--chip);color:var(--muted)}
+.pill.done{background:var(--ok-bg);color:var(--ok)}
+.prog{margin-top:10px}
+.prog .bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.prog .ptxt{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted);margin-top:4px}
+.due-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{height:40px;padding:0 14px;border-radius:12px;font-weight:500;font-size:.92rem;display:inline-flex;align-items:center;gap:6px}
+.btn svg{width:17px;height:17px}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.btn.ghost{background:var(--chip)}
+.btn.danger{color:var(--late)}
+.btn.wide{width:100%;justify-content:center;height:48px;font-size:1rem}
+.repeat-tag{font-size:.78rem;color:var(--muted)}
+
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex-shrink:0;height:34px;padding:0 13px;border-radius:17px;background:var(--chip);font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.filters button.on{background:var(--ink);color:var(--bg)}
+.owed{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.owed b{font-size:1.2rem;font-weight:600}
+
+/* Ledger rows */
+.ledger{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .r-main{flex:1;min-width:0}
+.row .r-t{font-weight:500;overflow-wrap:anywhere}
+.row .r-s{color:var(--muted);font-size:.84rem}
+.row .r-a{font-weight:600;white-space:nowrap}
+.row .r-a.plus{color:var(--ok)}
+.row .x{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;color:var(--muted)}
+.row .x svg{width:16px;height:16px}
+.totals{display:flex;justify-content:space-between;padding:10px 4px 0;color:var(--muted);font-size:.9rem}
+
+/* People */
+.person{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.person summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
+.person summary::-webkit-details-marker{display:none}
+.avatar{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--note);color:var(--note-ink);font-weight:600;font-size:1.1rem;flex-shrink:0}
+.person .p-main{flex:1;min-width:0}
+.person .p-name{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.person .p-sub{color:var(--muted);font-size:.84rem}
+.person .p-tot{font-weight:600;font-size:1.1rem;white-space:nowrap}
+.person .chev{width:18px;height:18px;color:var(--muted);transition:transform .15s}
+.person[open] .chev{transform:rotate(90deg)}
+[dir=rtl] .person .chev{transform:scaleX(-1)}
+[dir=rtl] .person[open] .chev{transform:scaleX(-1) rotate(90deg)}
+.person .p-body{border-top:1px solid var(--line)}
+.person .p-body .row{padding:11px 16px}
+.person .p-foot{padding:12px 16px 16px;border-top:1px solid var(--line)}
+.unpaid{font-size:.86rem;color:var(--soon);background:var(--soon-bg);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+
+/* Forms */
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:.88rem;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;height:48px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);padding:0 14px;font-size:16px;
+  -webkit-appearance:none;appearance:none;
+}
+.field textarea{height:76px;padding:12px 14px;resize:vertical}
+.field select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat}
+[dir=rtl] .field select{background-position:20px 21px,15px 21px}
+.field input[type=date]{min-height:48px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.countbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 12px 0;margin-bottom:14px}
+.countbox .field input{background:var(--surface)}
+.quick{display:flex;gap:6px;margin:-6px 0 14px}
+.quick button{flex:1;height:34px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.88rem}
+.err{color:var(--late);font-size:.86rem;margin:-6px 0 12px;min-height:1em}
+.stack>*+*{margin-top:10px}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:4px}
+.seg button{flex:1;height:40px;border-radius:9px;font-weight:500}
+.seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.preview{width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin-bottom:14px}
+
+.fab{
+  position:fixed; z-index:25; inset-inline-end:18px;
+  bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 16px);
+  height:54px; padding:0 20px 0 16px; border-radius:27px;
+  background:var(--gold); color:#14231D; font-weight:600;
+  display:flex; align-items:center; gap:8px;
+  box-shadow:0 6px 18px rgba(20,57,44,.28);
+}
+.fab svg{width:20px;height:20px}
+
+.tabs{
+  position:fixed; z-index:30; left:0; right:0; bottom:0;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  border-top:1px solid var(--line); display:flex;
+}
+.tabs button{flex:1;height:var(--tabbar);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:.7rem;position:relative}
+.tabs button svg{width:23px;height:23px}
+.tabs button.on{color:var(--ink);font-weight:500}
+.tabs button.on svg{color:var(--gold)}
+.badge{position:absolute;top:7px;inset-inline-start:calc(50% + 5px);background:var(--late);color:#fff;font-size:.66rem;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+
+.sheet-wrap{position:fixed;inset:0;z-index:50;background:rgba(5,15,11,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet-wrap.open{display:flex}
+.sheet{
+  width:100%;max-width:620px;max-height:92vh;overflow:auto;
+  background:var(--surface);border-radius:22px 22px 0 0;
+  padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 18px);
+  animation:up .22s ease-out;
+}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:1.15rem;font-weight:600;margin-bottom:16px}
+.sheet-sub{color:var(--muted);font-size:.9rem;margin:-10px 0 16px}
+.sheet-btns{display:flex;gap:10px;margin-top:6px}
+.sheet-btns .btn{flex:1;justify-content:center;height:50px;font-size:1rem}
+
+.toast{
+  position:fixed;z-index:60;left:50%;transform:translate(-50%,20px);opacity:0;
+  bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px) + 84px);
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:.92rem;
+  transition:.2s;pointer-events:none;max-width:90vw;text-align:center
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 id="title">My Dues</h1>
+  <div class="hbtns"><button class="lang" data-act="lang" id="langBtn" aria-label="Switch language">ع</button><button class="iconbtn" data-tab="set" id="gearBtn" aria-label="Settings"></button></div>
+</header>
+
+<main id="view"></main>
+
+<button class="fab" data-act="addExpense" id="fab"></button>
+<nav class="tabs" id="tabs"></nav>
+
+<div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="sr">
+
+<script>
+/* ================= Icons ================= */
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.5"/></svg>',
+  dues:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18.2 14.8c1.8.7 3 2.4 3.3 5.2"/></svg>',
+  hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg>',
+  minus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v4M10 15h4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  receipt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'
+};
+
+/* ================= Text ================= */
+const T = {
+ en:{
+  appName:'My Dues', tabHome:'Overview', tabDues:'Dues', tabPeople:'People', tabHist:'History', tabSet:'Settings', tabCredit:'Credit',
+  left:'Left this month', income:'Received', spent:'Spent', stillDue:'Dues still to pay', afterDues:'Left after dues',
+  over:'Over budget', addIncome:'Add income', deduct:'Deduct',
+  noIncome:'Add the money you received this month and every deduction will come off it.',
+  where:'Where it went', attention:'Needs attention', allClear:'Nothing late or due soon.', upcoming:'Coming up (30 days)', nothingUp:'Nothing else due in the next 30 days.',
+  late:'{n} days late', late1:'1 day late', today:'Due today', tomorrow:'Due tomorrow', inDays:'In {n} days',
+  to:'To {p}', via:'via {a}', toVia:'To {p} via {a}',
+  markPaid:'Mark paid', calendar:'Add to Calendar',
+  addDue:'Add a due', editDue:'Edit due', type:'Type', dueName:'What is it?', dueNamePh:'Car, phone, rent…',
+  amount:'Amount', dueDate:'Next due date', payee:'Pay to', payeePh:'Ahmed, Nana, a company…', app:'Pay with', appOther:'App name',
+  repeat:'Repeats', once:'Once', weekly:'Every week', monthly:'Every month', yearly:'Every year',
+  count:'Number of payments', countHint:'Leave empty if it never ends.', already:'Already paid',
+  notes:'Notes', notesPh:'Account number, reference code…', save:'Save', cancel:'Cancel', del:'Delete',
+  noDues:'No dues yet. Add your installments, bills, subscriptions, savings, or Gam3ya.',
+  noneOfType:'Nothing of this type yet.',
+  finished:'Done', paidOn:'Paid {d}', doneSection:'Finished and paid',
+  progress:'{a} of {b} paid', leftN:'{n} left: {m}', owedTitle:'Still owed on installments', owedSub:'{n} payments left', owedAny:'Still left to pay: {t}',
+  confirmPay:'Mark as paid', payDate:'Paid on', paySub:'The amount comes off this month’s budget.',
+  nextAfter:'Next due date will move to {d}.', lastOne:'This is the last payment. It will move to Finished.',
+  payN:'Payment {a} of {b}',
+  expTitle:'Deduct an expense', expFor:'What for?', expForPh:'Groceries, fuel, gift…', date:'Date',
+  incTitle:'Add income', incFrom:'Source', incFromPh:'Salary, Gam3ya payout, gift…',
+  inc:'Income', exps:'Deductions', emptyMonth:'Nothing recorded for this month yet.', total:'Total',
+  confirmDel:'Delete this entry?', confirmUndo:'Delete this payment? “{n}” will go back to unpaid.',
+  confirmDelDue:'Delete this due? Past payments stay in your history.',
+  peopleHint:'Everything you paid to each person this month. Tap a name to see the breakdown and make a receipt.',
+  noPeople:'No payments with a name this month. Fill in “Pay to” when you add a due or a deduction, and they’ll show here.',
+  payments1:'1 payment', paymentsN:'{n} payments', notYet:'Not paid yet this month: {m}',
+  makeReceipt:'Make receipt', receiptFor:'Receipt for {p}', shareImg:'Share image', sharePdf:'Share PDF',
+  making:'Making receipt…',
+  rTitle:'Payment receipt', rFrom:'From {n}', rTotal:'Total paid', rFooter:'Made with My Dues on {d}',
+  currency:'Currency', remind:'Warn me before a due date (days)', language:'Language', yourName:'Your name (shown on receipts)',
+  backup:'Backup', backupHint:'Your data is saved only in this browser on this device. Export a backup now and then, and use Import to move it to another device.',
+  export:'Export backup', import:'Import backup', imported:'Backup imported', badFile:'That file is not a backup from this app.',
+  reset:'Erase all data', confirmReset:'Erase everything? This cannot be undone. Export a backup first if you are unsure.', erased:'All data erased',
+  install:'Use it like an app on iPhone', installSteps:'Open this site in Safari, tap the Share button, then choose “Add to Home Screen”. It will open full-screen with its own icon.',
+  calHint:'Calendar reminders: tap “Add to Calendar” on a due. Your iPhone will remind you the day before at 9 AM and on the day. Installments stop after the last payment.',
+  saved:'Saved', deducted:'Deducted {a}', added:'Added {a}', paidToast:'{n} marked paid', deleted:'Deleted', undone:'Payment removed. {n} is unpaid again.',
+  amountErr:'Enter an amount above 0.', nameErr:'Give it a name.', dateErr:'Pick a date.', countErr:'Payments already made can’t be more than the total.',
+  saveFail:'Could not save. Your browser may be blocking storage (Private Browsing).',
+  all:'All', repeats:{weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'},
+  creditTitle:'Credit card', available:'Available', ofLimit:'of {l} limit', usedM:'Used {m}', setLimit:'Set card limit',
+  limitHint:'Enter your credit card limit once. Purchases lower what’s available. Payments raise it back, up to the limit. Nothing here touches your monthly budget until you pay the card.',
+  limit:'Card limit', editLimit:'Edit limit', cardBuy:'Card purchase', payCard:'Pay card',
+  cardOnInst:'Credit Installments', activity:'Card activity', noActivity:'No card activity yet.',
+  buyTotal:'Total price', months:'Split over (months)', monthsHint:'1 = full amount on the card. More than 1 = a Credit Installment starting on the date below. Nothing comes off this month’s budget.',
+  firstDate:'First installment date', perMonth:'{m} per month',
+  payCardTitle:'Pay the credit card', payCardSub:'Comes off this month’s budget and adds back to what’s available on the card.',
+  aPurchase:'Card purchase', aInstBuy:'Bought on {n} months', aPayment:'Card payment', overLimit:'Over the limit',
+  cardPayNote:'Credit card payment', cardToast:'Card available: {m}', creditMini:'Credit card available',
+  limitSaved:'Limit saved', perPay:'Amount each time', totalPrice:'Total price', inst:'Installment'
+ },
+ ar:{
+  appName:'مستحقاتي', tabHome:'الملخص', tabDues:'المستحقات', tabPeople:'الأشخاص', tabHist:'السجل', tabSet:'الإعدادات', tabCredit:'الكريدت',
+  left:'المتبقي هذا الشهر', income:'المستلم', spent:'المصروف', stillDue:'مستحقات لم تُدفع', afterDues:'المتبقي بعد المستحقات',
+  over:'تجاوزت الميزانية', addIncome:'إضافة دخل', deduct:'خصم',
+  noIncome:'أضف المبلغ الذي استلمته هذا الشهر، وكل خصم سيُطرح منه.',
+  where:'أين ذهبت الفلوس', attention:'تحتاج انتباهك', allClear:'لا يوجد شيء متأخر أو قريب.', upcoming:'القادم (٣٠ يومًا)', nothingUp:'لا توجد مستحقات أخرى خلال ٣٠ يومًا.',
+  late:'متأخر {n} يوم', late1:'متأخر يوم واحد', today:'مستحق اليوم', tomorrow:'مستحق غدًا', inDays:'بعد {n} أيام',
+  to:'إلى {p}', via:'عبر {a}', toVia:'إلى {p} عبر {a}',
+  markPaid:'تم الدفع', calendar:'إضافة للتقويم',
+  addDue:'إضافة مستحق', editDue:'تعديل المستحق', type:'النوع', dueName:'ما هو؟', dueNamePh:'عربية، موبايل، إيجار…',
+  amount:'المبلغ', dueDate:'تاريخ الاستحقاق القادم', payee:'الدفع إلى', payeePh:'أحمد، نانا، شركة…', app:'وسيلة الدفع', appOther:'اسم التطبيق',
+  repeat:'التكرار', once:'مرة واحدة', weekly:'كل أسبوع', monthly:'كل شهر', yearly:'كل سنة',
+  count:'عدد الدفعات', countHint:'اتركه فارغًا إذا كان مستمرًا بلا نهاية.', already:'المدفوع منها',
+  notes:'ملاحظات', notesPh:'رقم الحساب، كود مرجعي…', save:'حفظ', cancel:'إلغاء', del:'حذف',
+  noDues:'لا توجد مستحقات بعد. أضف الأقساط والفواتير والاشتراكات والادخار والجمعية.',
+  noneOfType:'لا يوجد شيء من هذا النوع بعد.',
+  finished:'انتهى', paidOn:'دُفع {d}', doneSection:'منتهية ومدفوعة',
+  progress:'تم دفع {a} من {b}', leftN:'متبقي {n}: {m}', owedTitle:'المتبقي على الأقساط', owedSub:'{n} دفعات متبقية', owedAny:'المتبقي للدفع: {t}',
+  confirmPay:'تأكيد الدفع', payDate:'تاريخ الدفع', paySub:'سيُخصم المبلغ من ميزانية هذا الشهر.',
+  nextAfter:'موعد الاستحقاق القادم سيصبح {d}.', lastOne:'هذه آخر دفعة، وسينتقل إلى المنتهية.',
+  payN:'دفعة {a} من {b}',
+  expTitle:'خصم مصروف', expFor:'مقابل ماذا؟', expForPh:'بقالة، بنزين، هدية…', date:'التاريخ',
+  incTitle:'إضافة دخل', incFrom:'المصدر', incFromPh:'راتب، قبض الجمعية، هدية…',
+  inc:'الدخل', exps:'الخصومات', emptyMonth:'لا يوجد شيء مسجل لهذا الشهر بعد.', total:'الإجمالي',
+  confirmDel:'حذف هذا القيد؟', confirmUndo:'حذف هذه الدفعة؟ سيرجع "{n}" غير مدفوع.',
+  confirmDelDue:'حذف هذا المستحق؟ المدفوعات السابقة تبقى في السجل.',
+  peopleHint:'كل ما دفعته لكل شخص هذا الشهر. اضغط على الاسم لرؤية التفاصيل وعمل إيصال.',
+  noPeople:'لا توجد مدفوعات باسم شخص هذا الشهر. اكتب "الدفع إلى" عند إضافة مستحق أو خصم وستظهر هنا.',
+  payments1:'دفعة واحدة', paymentsN:'{n} دفعات', notYet:'لم يُدفع بعد هذا الشهر: {m}',
+  makeReceipt:'عمل إيصال', receiptFor:'إيصال لـ {p}', shareImg:'مشاركة صورة', sharePdf:'مشاركة PDF',
+  making:'جاري عمل الإيصال…',
+  rTitle:'إيصال دفع', rFrom:'من {n}', rTotal:'إجمالي المدفوع', rFooter:'تم إنشاؤه بتطبيق مستحقاتي في {d}',
+  currency:'العملة', remind:'نبهني قبل موعد الاستحقاق (بالأيام)', language:'اللغة', yourName:'اسمك (يظهر على الإيصالات)',
+  backup:'النسخ الاحتياطي', backupHint:'بياناتك محفوظة في هذا المتصفح على هذا الجهاز فقط. صدّر نسخة احتياطية من وقت لآخر، واستخدم الاستيراد لنقلها لجهاز آخر.',
+  export:'تصدير نسخة', import:'استيراد نسخة', imported:'تم استيراد النسخة', badFile:'هذا الملف ليس نسخة احتياطية من هذا التطبيق.',
+  reset:'مسح كل البيانات', confirmReset:'مسح كل شيء؟ لا يمكن التراجع. صدّر نسخة احتياطية أولًا إن لم تكن متأكدًا.', erased:'تم مسح كل البيانات',
+  install:'استخدمه كتطبيق على الآيفون', installSteps:'افتح الموقع في سفاري، اضغط زر المشاركة، ثم اختر "إضافة إلى الشاشة الرئيسية". سيفتح بملء الشاشة وبأيقونته الخاصة.',
+  calHint:'تذكيرات التقويم: اضغط "إضافة للتقويم" على أي مستحق. سيذكرك الآيفون قبلها بيوم الساعة ٩ صباحًا، وفي يومها. الأقساط تتوقف بعد آخر دفعة.',
+  saved:'تم الحفظ', deducted:'تم خصم {a}', added:'تمت إضافة {a}', paidToast:'تم دفع {n}', deleted:'تم الحذف', undone:'تم حذف الدفعة. رجع {n} غير مدفوع.',
+  amountErr:'أدخل مبلغًا أكبر من صفر.', nameErr:'اكتب اسمًا.', dateErr:'اختر تاريخًا.', countErr:'المدفوع لا يمكن أن يكون أكثر من العدد الكلي.',
+  saveFail:'تعذر الحفظ. قد يكون المتصفح يمنع التخزين (التصفح الخاص).',
+  all:'الكل', repeats:{weekly:'أسبوعي',monthly:'شهري',yearly:'سنوي'},
+  creditTitle:'كارت الكريدت', available:'المتاح', ofLimit:'من حد {l}', usedM:'المستخدم {m}', setLimit:'حدد حد الكارت',
+  limitHint:'اكتب حد كارت الكريدت مرة واحدة. المشتريات تقلل المتاح، والسداد يرجّعه لحد الليمت. ولا حاجة هنا بتتخصم من ميزانية الشهر إلا لما تسدد الكارت.',
+  limit:'حد الكارت', editLimit:'تعديل الحد', cardBuy:'شراء بالكارت', payCard:'سداد الكارت',
+  cardOnInst:'أقساط ائتمانية', activity:'حركة الكارت', noActivity:'لا توجد حركة على الكارت بعد.',
+  buyTotal:'السعر الكلي', months:'التقسيط على (شهور)', monthsHint:'١ = المبلغ كامل على الكارت. أكثر من ١ = تقسيط ائتماني يبدأ من التاريخ اللي تحت. ولا حاجة بتتخصم من ميزانية الشهر ده.',
+  firstDate:'تاريخ أول قسط', perMonth:'{m} في الشهر',
+  payCardTitle:'سداد كارت الكريدت', payCardSub:'يتخصم من ميزانية الشهر ويرجع للمتاح على الكارت.',
+  aPurchase:'شراء بالكارت', aInstBuy:'تقسيط على {n} شهور', aPayment:'سداد الكارت', overLimit:'تجاوزت الحد',
+  cardPayNote:'سداد كارت الكريدت', cardToast:'المتاح في الكارت: {m}', creditMini:'المتاح في كارت الكريدت',
+  limitSaved:'تم حفظ الحد', perPay:'المبلغ كل مرة', totalPrice:'السعر الكلي', inst:'قسط'
+ }
+};
+
+const APPS = [
+  ['cash','Cash','كاش'], ['card','Card','كارت'], ['instapay','InstaPay','إنستاباي'], ['fawry','Fawry','فوري'],
+  ['valu','ValU','ڤاليو'], ['sympl','Sympl','سيمبل'], ['credit','Credit Installment','تقسيط ائتماني'], ['other','Other…','أخرى…']
+];
+// Old options kept only so past records still show their name
+const LEGACY_APPS = [
+  ['vodafone','Vodafone Cash','فودافون كاش'], ['orange','Orange Cash','أورنج كاش'], ['etisalat','e& cash','اتصالات كاش'],
+  ['wepay','WE Pay','وي باي'], ['bank','Bank transfer','تحويل بنكي'], ['bankinst','Bank installment','تقسيط بنكي']
+];
+const TYPES = [
+  ['installment','Installment','قسط','#3E6FB0'],
+  ['credit','Credit Installment','تقسيط ائتماني','#5B4BB7'],
+  ['bill','Monthly expense','مصروف شهري','#8A6D3B'],
+  ['subscription','Subscription','اشتراك','#9B4F96'],
+  ['savings','Savings','ادخار','#1F8A5B'],
+  ['gam3ya','Gam3ya','جمعية','#C9A227'],
+  ['family','Family','العائلة','#C25A7C'],
+  ['other','Other','أخرى','#7A8A83']
+];
+
+/* ================= Data ================= */
+const KEY = 'my-dues-v1';
+const defaults = () => ({ settings:{lang:'en', currency:'EGP', remindDays:3, myName:''}, incomes:[], expenses:[], dues:[], credit:{limit:0, entries:[]} });
+function migrate(d){
+  const b = defaults();
+  const s = { ...b, ...d, settings:{...b.settings, ...(d.settings||{})} };
+  s.dues.forEach(x => {
+    x.type = x.type || 'bill'; x.paidCount = x.paidCount || 0;
+    if(x.done === undefined) x.done = !!(x.paidOn && x.repeat === 'none');
+  });
+  s.expenses.forEach(x => { x.type = x.type || 'other'; });
+  s.credit = { limit:0, entries:[], ...(d.credit||{}) };
+  return s;
+}
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return migrate(JSON.parse(raw)); }catch(e){}
+  return defaults();
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast(t('saveFail')); } }
+
+/* ================= Helpers ================= */
+function t(k, v){ let s = T[S.settings.lang][k] ?? T.en[k] ?? k; if(v) for(const x in v) s = s.split('{'+x+'}').join(v[x]); return s; }
+const isAr = () => S.settings.lang === 'ar';
+const L = () => isAr() ? 'ar-EG' : 'en-GB';
+const pad = n => String(n).padStart(2,'0');
+function today(){ const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function toD(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d||1); }
+function toS(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function diffDays(a,b){ return Math.round((toD(b) - toD(a)) / 864e5); }
+function fmtDate(s){ return toD(s).toLocaleDateString(L(), {day:'numeric', month:'short', year: s.slice(0,4)===today().slice(0,4) ? undefined : 'numeric'}); }
+function monthName(m){ return toD(m+'-01').toLocaleDateString(L(), {month:'long', year:'numeric'}); }
+function shiftMonth(m, n){ const d = toD(m+'-01'); d.setMonth(d.getMonth()+n); return toS(d).slice(0,7); }
+function curLabel(){ const c = S.settings.currency || ''; return (isAr() && c.toUpperCase()==='EGP') ? 'ج.م' : c; }
+function num(n){ return new Intl.NumberFormat(L(), {maximumFractionDigits:2}).format(n); }
+function money(n){ return num(n) + ' ' + curLabel(); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const sum = arr => arr.reduce((a,x) => a + (Number(x.amount)||0), 0);
+function appName(key, custom){
+  if(!key) return '';
+  if(key==='other') return custom || '';
+  const a = APPS.find(x => x[0]===key) || LEGACY_APPS.find(x => x[0]===key); return a ? (isAr() ? a[2] : a[1]) : key;
+}
+function typeOf(k){ return TYPES.find(x => x[0]===k) || TYPES[TYPES.length-1]; }
+const typeName = k => isAr() ? typeOf(k)[2] : typeOf(k)[1];
+const typeColor = k => typeOf(k)[3];
+const tchip = k => `<span class="tchip"><span class="dot" style="background:${typeColor(k)}"></span>${typeName(k)}</span>`;
+function daysInMonth(y, m){ return new Date(y, m, 0).getDate(); }
+function nextDate(due){
+  const d = toD(due.dueDate);
+  if(due.repeat==='weekly'){ d.setDate(d.getDate()+7); return toS(d); }
+  const anchor = due.anchorDay || d.getDate();
+  let y = d.getFullYear(), m = d.getMonth()+1;
+  if(due.repeat==='monthly'){ m++; if(m>12){ m=1; y++; } }
+  else if(due.repeat==='yearly'){ y++; }
+  return y+'-'+pad(m)+'-'+pad(Math.min(anchor, daysInMonth(y,m)));
+}
+function status(due){
+  if(due.done) return 'done';
+  const n = diffDays(today(), due.dueDate);
+  if(n < 0) return 'late';
+  if(n <= Number(S.settings.remindDays||0)) return 'soon';
+  return 'later';
+}
+function whenText(due){
+  const n = diffDays(today(), due.dueDate);
+  if(n < -1) return t('late',{n:num(-n)});
+  if(n === -1) return t('late1');
+  if(n === 0) return t('today');
+  if(n === 1) return t('tomorrow');
+  return t('inDays',{n:num(n)});
+}
+function payLine(p, key, custom){
+  const a = appName(key, custom);
+  if(p && a) return t('toVia',{p:esc(p), a:esc(a)});
+  if(p) return t('to',{p:esc(p)});
+  if(a) return t('via',{a:esc(a)});
+  return '';
+}
+const openDues = () => S.dues.filter(d => !d.done).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+const remainingCount = d => d.total ? Math.max(0, d.total - (d.paidCount||0)) : null;
+const personKey = s => (s||'').trim().toLowerCase();
+
+const ui = { tab:'home', month: today().slice(0,7), filter:'all' };
+
+/* ================= Rendering ================= */
+function render(){
+  document.documentElement.lang = isAr() ? 'ar' : 'en';
+  document.documentElement.dir = isAr() ? 'rtl' : 'ltr';
+  document.title = t('appName');
+  document.getElementById('title').textContent = t('appName');
+  document.getElementById('langBtn').textContent = isAr() ? 'EN' : 'ع';
+
+  const lateCount = openDues().filter(d => status(d)==='late').length;
+  const tabs = [['home',I.home,t('tabHome')],['dues',I.dues,t('tabDues')],['credit',I.card,t('tabCredit')],['people',I.people,t('tabPeople')],['hist',I.hist,t('tabHist')]];
+  document.getElementById('tabs').innerHTML = tabs.map(([k,ic,lb]) =>
+    `<button data-tab="${k}" class="${ui.tab===k?'on':''}" aria-current="${ui.tab===k?'page':'false'}">${ic}${k==='dues'&&lateCount?`<span class="badge num">${num(lateCount)}</span>`:''}<span>${lb}</span></button>`).join('');
+
+  document.getElementById('gearBtn').innerHTML = I.set;
+  const fab = document.getElementById('fab');
+  fab.innerHTML = I.minus + `<span>${t('deduct')}</span>`;
+  fab.style.display = ['set','people','credit'].includes(ui.tab) ? 'none' : 'flex';
+
+  const views = {home:viewHome, dues:viewDues, credit:viewCredit, people:viewPeople, hist:viewHist, set:viewSet};
+  document.getElementById('view').innerHTML = views[ui.tab]();
+}
+
+function monthBar(){
+  return `<div class="month">
+    <button class="iconbtn flip" data-act="prevM" aria-label="Previous month">${I.prev}</button>
+    <span>${monthName(ui.month)}</span>
+    <button class="iconbtn flip" data-act="nextM" aria-label="Next month">${I.next}</button>
+  </div>`;
+}
+
+function dueCard(d){
+  const st = status(d);
+  const pillTxt = st==='done' ? (d.total ? t('finished') : t('paidOn',{d:fmtDate(d.paidOn)})) : whenText(d);
+  const rep = d.repeat && d.repeat!=='none' && !d.total ? ` <span class="repeat-tag">↻ ${T[S.settings.lang].repeats[d.repeat]}</span>` : '';
+  let prog = '';
+  if(d.total){
+    const paid = d.paidCount||0, left = remainingCount(d);
+    prog = `<div class="prog"><div class="bar"><i style="width:${Math.min(100, paid/d.total*100)}%"></i></div>
+      <div class="ptxt num"><span>${t('progress',{a:num(paid), b:num(d.total)})}</span>${left ? `<span>${t('leftN',{n:num(left), m:money(left*d.amount)})}</span>` : ''}</div></div>`;
+  }
+  return `<div class="due st-${st}">
+    <div class="due-top">
+      <button class="due-main" data-edit="${d.id}">
+        <div class="due-name">${esc(d.name)}${tchip(d.type)}${rep}</div>
+        <div class="due-meta">${payLine(d.payee, d.app, d.appCustom)}</div>
+      </button>
+      <div class="due-side">
+        <div class="due-amt num">${money(d.amount)}</div>
+        <span class="pill ${st} num">${pillTxt}</span>
+        ${st!=='done' ? `<div class="due-meta num">${fmtDate(d.dueDate)}</div>` : ''}
+      </div>
+    </div>
+    ${prog}
+    ${st!=='done' ? `<div class="due-actions">
+      <button class="btn primary" data-pay="${d.id}">${I.check}${t('markPaid')}</button>
+      <button class="btn ghost" data-ics="${d.id}">${I.cal}${t('calendar')}</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function viewHome(){
+  const m = ui.month, isNow = m === today().slice(0,7);
+  const monthExp = S.expenses.filter(x => x.date.slice(0,7)===m);
+  const inc = sum(S.incomes.filter(x => x.date.slice(0,7)===m));
+  const exp = sum(monthExp);
+  const left = inc - exp;
+  const pending = openDues().filter(d => d.dueDate.slice(0,7)===m || (isNow && d.dueDate < m+'-01'));
+  const pendSum = sum(pending);
+
+  const open = openDues();
+  const attention = open.filter(d => ['late','soon'].includes(status(d)));
+  const upcoming = open.filter(d => status(d)==='later' && diffDays(today(), d.dueDate) <= 30);
+
+  let where = '';
+  if(exp > 0){
+    const byType = TYPES.map(([k]) => [k, sum(monthExp.filter(x => x.type===k))]).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1]);
+    where = `<h2>${t('where')}</h2><div class="panel">
+      <div class="split">${byType.map(([k,v]) => `<i style="width:${v/exp*100}%;background:${typeColor(k)}"></i>`).join('')}</div>
+      <div class="legend">${byType.map(([k,v]) => `<div class="lg"><span class="dot" style="background:${typeColor(k)}"></span><span>${typeName(k)}</span><b class="num">${money(v)}</b><small class="num">${num(Math.round(v/exp*100))}%</small></div>`).join('')}</div>
+    </div>`;
+  }
+
+  return monthBar() + `
+  <section class="note" aria-label="${t('left')}">
+    <div class="lbl">${t('left')}</div>
+    <div class="big num ${left<0?'neg':''}">${num(left)}<span class="cur">${esc(curLabel())}</span></div>
+    ${left<0 ? `<span class="warn">${t('over')}</span>` : ''}
+    ${inc===0 && exp===0 ? `<p class="empty-note">${t('noIncome')}</p>` : ''}
+    <div class="note-grid num">
+      <div><small>${t('income')}</small><b>${money(inc)}</b></div>
+      <div><small>${t('spent')}</small><b>${money(exp)}</b></div>
+      <div><small>${t('stillDue')}</small><b>${money(pendSum)}</b></div>
+      <div><small>${t('afterDues')}</small><b>${money(left - pendSum)}</b></div>
+    </div>
+    <div class="note-actions">
+      <button class="n-in" data-act="addIncome">${t('addIncome')}</button>
+      <button class="n-out" data-act="addExpense">${t('deduct')}</button>
+    </div>
+  </section>
+  ${creditMini()}
+
+  <h2>${t('attention')}</h2>
+  ${attention.length ? attention.map(dueCard).join('') : `<div class="allclear">${I.check.replace('<svg','<svg width="22" height="22"')}<span>${t('allClear')}</span></div>`}
+
+  <h2>${t('upcoming')}</h2>
+  ${upcoming.length ? upcoming.map(dueCard).join('') : `<p class="hint">${S.dues.length ? t('nothingUp') : t('noDues')}</p>`}
+  ${where}`;
+}
+
+function viewDues(){
+  const f = ui.filter;
+  const match = d => f==='all' || d.type===f;
+  const open = openDues().filter(match);
+  const done = S.dues.filter(d => d.done && match(d)).sort((a,b) => (b.paidOn||'').localeCompare(a.paidOn||''));
+  const present = new Set(S.dues.map(d => d.type));
+  const chips = [['all', t('all'), null], ...TYPES.filter(x => present.has(x[0])).map(x => [x[0], typeName(x[0]), x[3]])];
+
+  const limited = openDues().filter(d => d.total && (f==='all' ? ['installment','credit'].includes(d.type) : d.type===f) && remainingCount(d) > 0);
+  const owed = limited.reduce((a,d) => a + remainingCount(d)*d.amount, 0);
+  const owedN = limited.reduce((a,d) => a + remainingCount(d), 0);
+
+  return `
+  <button class="btn primary wide" data-act="addDue" style="margin:6px 0 14px">${I.plus}${t('addDue')}</button>
+  ${S.dues.length ? `<div class="filters">${chips.map(([k,lb,c]) => `<button data-filter="${k}" class="${f===k?'on':''}">${c?`<span class="dot" style="background:${c}"></span>`:''}${lb}</button>`).join('')}</div>` : ''}
+  ${limited.length ? `<div class="panel owed"><div><div>${['all','installment','credit'].includes(f) ? t('owedTitle') : t('owedAny',{t:typeName(f)})}</div><div class="hint num">${t('owedSub',{n:num(owedN)})}</div></div><b class="num">${money(owed)}</b></div>` : ''}
+  ${open.length ? open.map(dueCard).join('') : `<p class="hint">${S.dues.length ? t('noneOfType') : t('noDues')}</p>`}
+  ${done.length ? `<h2>${t('doneSection')}</h2>${done.map(dueCard).join('')}` : ''}
+  <p class="hint" style="margin-top:18px">${t('calHint')}</p>`;
+}
+
+/* People: group this month's payments by "Pay to" */
+function peopleFor(m){
+  const map = new Map();
+  S.expenses.filter(x => x.date.slice(0,7)===m && x.payee && x.payee.trim()).forEach(x => {
+    const k = personKey(x.payee);
+    if(!map.has(k)) map.set(k, {key:k, name:x.payee.trim(), items:[]});
+    map.get(k).items.push(x);
+  });
+  const list = [...map.values()];
+  list.forEach(p => { p.items.sort((a,b) => a.date.localeCompare(b.date)); p.total = sum(p.items); });
+  return list.sort((a,b) => b.total - a.total);
+}
+function unpaidFor(key, m){
+  const isNow = m === today().slice(0,7);
+  return openDues().filter(d => personKey(d.payee)===key && (d.dueDate.slice(0,7)===m || (isNow && d.dueDate < m+'-01')));
+}
+function itemLine(x){
+  const bits = [fmtDate(x.date)];
+  const a = appName(x.app, x.appCustom); if(a) bits.push(esc(a));
+  if(x.seq && x.total) bits.push(t('payN',{a:num(x.seq), b:num(x.total)}));
+  return bits.join(' – ');
+}
+function viewPeople(){
+  const list = peopleFor(ui.month);
+  if(!list.length) return monthBar() + `<p class="hint">${t('noPeople')}</p>`;
+  return monthBar() + `<p class="hint" style="margin-bottom:12px">${t('peopleHint')}</p>` + list.map(p => {
+    const un = unpaidFor(p.key, ui.month);
+    return `<details class="person">
+      <summary>
+        <span class="avatar">${esc([...p.name][0].toUpperCase())}</span>
+        <span class="p-main"><span class="p-name">${esc(p.name)}</span><br><span class="p-sub num">${p.items.length===1 ? t('payments1') : t('paymentsN',{n:num(p.items.length)})}</span></span>
+        <span class="p-tot num">${money(p.total)}</span>
+        <span class="chev">${I.next}</span>
+      </summary>
+      <div class="p-body">
+        ${p.items.map(x => `<div class="row"><div class="r-main"><div class="r-t">${esc(x.note || typeName(x.type))}${tchip(x.type)}</div><div class="r-s num">${itemLine(x)}</div></div><div class="r-a num">${money(x.amount)}</div></div>`).join('')}
+      </div>
+      <div class="p-foot">
+        ${un.length ? `<div class="unpaid num">${t('notYet',{m:money(sum(un))})}</div>` : ''}
+        <button class="btn primary wide" data-receipt="${esc(p.key)}">${I.receipt}${t('makeReceipt')}</button>
+      </div>
+    </details>`;
+  }).join('');
+}
+
+function viewHist(){
+  const m = ui.month;
+  const inc = S.incomes.filter(x => x.date.slice(0,7)===m).sort((a,b) => b.date.localeCompare(a.date));
+  const exp = S.expenses.filter(x => x.date.slice(0,7)===m).sort((a,b) => b.date.localeCompare(a.date));
+  const row = (x, kind) => `<div class="row">
+      <div class="r-main"><div class="r-t">${esc(x.note || (kind==='inc' ? t('inc') : typeName(x.type)))}${kind==='exp' ? tchip(x.type) : ''}</div>
+      <div class="r-s num">${fmtDate(x.date)}${kind==='exp' && (x.payee||x.app) ? ' – ' + payLine(x.payee, x.app, x.appCustom) : ''}</div></div>
+      <div class="r-a num ${kind==='inc'?'plus':''}">${kind==='inc'?'+':'−'}${money(x.amount)}</div>
+      <button class="x" data-del="${kind}:${x.id}" aria-label="${t('del')}">${I.x}</button>
+    </div>`;
+  if(!inc.length && !exp.length) return monthBar() + `<p class="hint">${t('emptyMonth')}</p>`;
+  return monthBar() + `
+    ${inc.length ? `<h2>${t('inc')}</h2><div class="ledger">${inc.map(x => row(x,'inc')).join('')}</div>
+      <div class="totals num"><span>${t('total')}</span><span>${money(sum(inc))}</span></div>` : ''}
+    ${exp.length ? `<h2>${t('exps')}</h2><div class="ledger">${exp.map(x => row(x,'exp')).join('')}</div>
+      <div class="totals num"><span>${t('total')}</span><span>${money(sum(exp))}</span></div>` : ''}`;
+}
+
+function viewSet(){
+  const s = S.settings;
+  return `
+  <h2>${t('language')}</h2>
+  <div class="seg"><button data-act="setLang" data-v="en" class="${s.lang==='en'?'on':''}">English</button><button data-act="setLang" data-v="ar" class="${s.lang==='ar'?'on':''}">العربية</button></div>
+
+  <h2>${t('tabSet')}</h2>
+  <div class="panel">
+    <label class="field"><span>${t('yourName')}</span><input id="setName" value="${esc(s.myName)}" maxlength="40"></label>
+    <div class="two">
+      <label class="field"><span>${t('currency')}</span><input id="setCur" value="${esc(s.currency)}" maxlength="8"></label>
+      <label class="field"><span>${t('remind')}</span><input id="setDays" type="number" inputmode="numeric" min="0" max="30" value="${esc(s.remindDays)}"></label>
+    </div>
+    <button class="btn primary wide" data-act="saveSet">${t('save')}</button>
+  </div>
+
+  <h2>${t('backup')}</h2>
+  <div class="panel stack">
+    <p class="hint">${t('backupHint')}</p>
+    <button class="btn ghost wide" data-act="export">${t('export')}</button>
+    <button class="btn ghost wide" data-act="import">${t('import')}</button>
+    <button class="btn danger wide" data-act="reset">${t('reset')}</button>
+  </div>
+
+  <h2>${t('install')}</h2>
+  <p class="hint">${t('installSteps')}</p>
+  <p class="hint" style="margin-top:10px">${t('calHint')}</p>`;
+}
+
+/* ================= Sheets (forms) ================= */
+const wrap = document.getElementById('sheetWrap'), sheet = document.getElementById('sheet');
+let onSubmit = null, sheetUrls = [];
+function openSheet(html, submit){
+  sheet.innerHTML = `<div class="grab"></div><form id="f" novalidate>${html}</form>`;
+  onSubmit = submit;
+  wrap.classList.add('open');
+  const f = document.getElementById('f');
+  f.addEventListener('submit', e => { e.preventDefault(); if(!onSubmit) return; const r = onSubmit(Object.fromEntries(new FormData(f))); if(r !== false) closeSheet(); });
+  const appSel = f.querySelector('select[name=app]');
+  if(appSel) appSel.addEventListener('change', () => { f.querySelector('.app-other').style.display = appSel.value==='other' ? 'block' : 'none'; });
+  return f;
+}
+function closeSheet(){ wrap.classList.remove('open'); sheet.innerHTML=''; sheetUrls.forEach(u => URL.revokeObjectURL(u)); sheetUrls = []; }
+wrap.addEventListener('click', e => { if(e.target === wrap) closeSheet(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
+function formErr(msg){ const el = document.getElementById('ferr'); if(el) el.textContent = msg; return false; }
+
+function payeeList(){
+  const set = new Map();
+  [...S.dues.map(d=>d.payee), ...S.expenses.map(e=>e.payee)].filter(Boolean).forEach(p => { if(!set.has(personKey(p))) set.set(personKey(p), p.trim()); });
+  return `<datalist id="payees">${[...set.values()].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
+}
+function appFields(key='', custom=''){
+  return `<label class="field"><span>${t('app')}</span><select name="app">
+      <option value="">—</option>
+      ${[...APPS, ...LEGACY_APPS.filter(a => a[0]===key)].map(a => `<option value="${a[0]}" ${a[0]===key?'selected':''}>${isAr()?a[2]:a[1]}</option>`).join('')}
+    </select></label>
+    <label class="field app-other" style="display:${key==='other'?'block':'none'}"><span>${t('appOther')}</span><input name="appCustom" value="${esc(custom)}"></label>`;
+}
+const typeField = (v='other') => `<label class="field"><span>${t('type')}</span><select name="type">${TYPES.map(x => `<option value="${x[0]}" ${x[0]===v?'selected':''}>${isAr()?x[2]:x[1]}</option>`).join('')}</select></label>`;
+const amtField = (v='', lbl) => `<label class="field"><span>${lbl || t('amount')} (${esc(curLabel())})</span><input name="amount" type="number" inputmode="decimal" step="any" min="0" value="${v}" class="num"></label>`;
+const btns = (extra='') => `<p class="err" id="ferr"></p><div class="sheet-btns">${extra}<button type="button" class="btn ghost" data-act="close">${t('cancel')}</button><button class="btn primary">${t('save')}</button></div>`;
+function defaultDate(){ return ui.month === today().slice(0,7) ? today() : ui.month + '-01'; }
+
+function incomeSheet(){
+  openSheet(`<h3>${t('incTitle')}</h3>
+    ${amtField()}
+    <label class="field"><span>${t('incFrom')}</span><input name="note" placeholder="${t('incFromPh')}"></label>
+    <label class="field"><span>${t('date')}</span><input name="date" type="date" value="${defaultDate()}"></label>
+    ${btns()}`, f => {
+      const amount = parseFloat(f.amount); if(!(amount>0)) return formErr(t('amountErr'));
+      if(!f.date) return formErr(t('dateErr'));
+      S.incomes.push({id:uid(), amount, note:f.note.trim(), date:f.date}); save();
+      ui.month = f.date.slice(0,7); render(); toast(t('added',{a:money(amount)}));
+    });
+}
+function expenseSheet(){
+  openSheet(`<h3>${t('expTitle')}</h3>
+    ${amtField()}
+    <label class="field"><span>${t('expFor')}</span><input name="note" placeholder="${t('expForPh')}"></label>
+    <div class="two">${typeField('other')}
+      <label class="field"><span>${t('date')}</span><input name="date" type="date" value="${defaultDate()}"></label></div>
+    <label class="field"><span>${t('payee')}</span><input name="payee" list="payees" placeholder="${t('payeePh')}"></label>
+    ${appFields()}${payeeList()}
+    ${btns()}`, f => {
+      const amount = parseFloat(f.amount); if(!(amount>0)) return formErr(t('amountErr'));
+      if(!f.date) return formErr(t('dateErr'));
+      S.expenses.push({id:uid(), amount, note:f.note.trim(), type:f.type, payee:f.payee.trim(), app:f.app, appCustom:(f.appCustom||'').trim(), date:f.date}); save();
+      ui.month = f.date.slice(0,7); render(); toast(t('deducted',{a:money(amount)}) + (f.app==='credit' && S.credit.limit ? ' – ' + t('cardToast',{m:money(creditStats().available)}) : ''));
+    });
+}
+function dueSheet(id){
+  const d = S.dues.find(x => x.id===id) || {type:'installment', repeat:'monthly', dueDate:today(), paidCount:0};
+  const reps = ['none','weekly','monthly','yearly'];
+  const repLbl = {none:t('once'), weekly:t('weekly'), monthly:t('monthly'), yearly:t('yearly')};
+  const f = openSheet(`<h3>${id ? t('editDue') : t('addDue')}</h3>
+    ${typeField(d.type)}
+    <label class="field"><span>${t('dueName')}</span><input name="name" value="${esc(d.name)}" placeholder="${t('dueNamePh')}"></label>
+    <div class="two">${amtField(d.amount ?? '', t('perPay'))}
+      <label class="field"><span>${t('dueDate')}</span><input name="dueDate" type="date" value="${esc(d.dueDate)}"></label></div>
+    <label class="field"><span>${t('repeat')}</span><select name="repeat">${reps.map(r=>`<option value="${r}" ${d.repeat===r?'selected':''}>${repLbl[r]}</option>`).join('')}</select></label>
+    <div class="countbox" style="display:${d.repeat==='none'?'none':'block'}">
+      <div class="two">
+        <label class="field"><span>${t('count')}</span><input name="total" type="number" inputmode="numeric" min="1" step="1" value="${d.total ?? ''}" class="num"></label>
+        <label class="field"><span>${t('already')}</span><input name="paidCount" type="number" inputmode="numeric" min="0" step="1" value="${d.paidCount||0}" class="num"></label>
+      </div>
+      <div class="quick">${[3,6,10,12,24].map(n => `<button type="button" data-count="${n}" class="num">${num(n)}</button>`).join('')}</div>
+      <label class="field"><span>${t('totalPrice')} (${esc(curLabel())})</span><input name="totalPrice" type="number" inputmode="decimal" step="any" min="0" value="${d.total ? +(d.amount*d.total).toFixed(2) : ''}" class="num"></label>
+      <p class="hint" style="margin:-4px 0 12px;font-size:.82rem">${t('countHint')}</p>
+    </div>
+    <label class="field"><span>${t('payee')}</span><input name="payee" list="payees" value="${esc(d.payee)}" placeholder="${t('payeePh')}"></label>
+    ${appFields(d.app, d.appCustom)}${payeeList()}
+    <label class="field"><span>${t('notes')}</span><textarea name="notes" placeholder="${t('notesPh')}">${esc(d.notes)}</textarea></label>
+    ${btns(id ? `<button type="button" class="btn danger" data-act="delDue" data-id="${id}">${t('del')}</button>` : '')}`, fd => {
+      const amount = parseFloat(fd.amount);
+      if(!fd.name.trim()) return formErr(t('nameErr'));
+      if(!(amount>0)) return formErr(t('amountErr'));
+      if(!fd.dueDate) return formErr(t('dateErr'));
+      const repeating = fd.repeat !== 'none';
+      const total = repeating && parseInt(fd.total,10) > 0 ? parseInt(fd.total,10) : null;
+      const paidCount = repeating ? Math.max(0, parseInt(fd.paidCount,10) || 0) : (d.paidCount||0);
+      if(total && paidCount > total) return formErr(t('countErr'));
+      const data = {type:fd.type, name:fd.name.trim(), amount, dueDate:fd.dueDate, repeat:fd.repeat, total, paidCount,
+        payee:fd.payee.trim(), app:fd.app, appCustom:(fd.appCustom||'').trim(), notes:fd.notes.trim(), anchorDay: toD(fd.dueDate).getDate()};
+      if(repeating) data.done = !!(total && paidCount >= total);
+      else data.done = !!(id && d.done && d.dueDate === fd.dueDate);
+      if(!data.done) data.paidOn = null; else if(!d.paidOn) data.paidOn = today();
+      if(id) Object.assign(S.dues.find(z=>z.id===id), data);
+      else S.dues.push({id:uid(), createdAt:today(), ...data});
+      save(); render(); toast(t('saved'));
+    });
+  const rep = f.querySelector('select[name=repeat]'), box = f.querySelector('.countbox');
+  rep.addEventListener('change', () => { box.style.display = rep.value==='none' ? 'none' : 'block'; });
+  f.querySelector('select[name=type]').addEventListener('change', e => {
+    if(['installment','credit','subscription','savings','gam3ya','bill','family'].includes(e.target.value) && rep.value==='none'){ rep.value='monthly'; box.style.display='block'; }
+    if(e.target.value==='credit' && !id){
+      f.querySelector('input[name=dueDate]').value = sameDayNextMonth(today());
+      const a = f.querySelector('select[name=app]'); a.value = 'credit'; a.dispatchEvent(new Event('change'));
+    }
+  });
+  const tot = f.querySelector('input[name=totalPrice]'), amt = f.querySelector('input[name=amount]'), cnt = f.querySelector('input[name=total]');
+  const fromTotal = () => { const T = parseFloat(tot.value), n = parseInt(cnt.value,10); if(T>0 && n>0) amt.value = +(T/n).toFixed(2); };
+  const fromAmt = () => { const A = parseFloat(amt.value), n = parseInt(cnt.value,10); if(A>0 && n>0) tot.value = +(A*n).toFixed(2); };
+  tot.addEventListener('input', fromTotal); amt.addEventListener('input', fromAmt);
+  cnt.addEventListener('input', () => tot.value ? fromTotal() : fromAmt());
+}
+function paySheet(id){
+  const d = S.dues.find(x => x.id===id); if(!d) return;
+  const isLast = d.total && (d.paidCount||0) + 1 >= d.total;
+  const nxt = d.repeat==='none' ? '' : `<p class="hint" style="margin-bottom:14px">${isLast ? t('lastOne') : t('nextAfter',{d:fmtDate(nextDate(d))})}</p>`;
+  const seq = d.total ? ` <span class="hint num">(${t('payN',{a:num((d.paidCount||0)+1), b:num(d.total)})})</span>` : '';
+  openSheet(`<h3>${t('confirmPay')}: ${esc(d.name)}${seq}</h3>
+    <p class="sheet-sub">${t('paySub')}</p>
+    <div class="two">${amtField(d.amount)}
+      <label class="field"><span>${t('payDate')}</span><input name="date" type="date" value="${today()}"></label></div>
+    ${appFields(d.app, d.appCustom)}
+    ${nxt}${btns()}`, f => {
+      const amount = parseFloat(f.amount); if(!(amount>0)) return formErr(t('amountErr'));
+      if(!f.date) return formErr(t('dateErr'));
+      d.paidCount = (d.paidCount||0) + 1;
+      S.expenses.push({id:uid(), amount, note:d.name, type:d.type, payee:d.payee, app:f.app, appCustom:(f.appCustom||'').trim(), date:f.date,
+        dueId:d.id, prevDueDate:d.dueDate, seq: d.total ? d.paidCount : null, total: d.total || null});
+      if(d.repeat==='none' || (d.total && d.paidCount >= d.total)){ d.done = true; d.paidOn = f.date; }
+      else d.dueDate = nextDate(d);
+      save(); render(); toast(t('paidToast',{n:d.name}) + ((f.app==='credit' || d.type==='credit') && S.credit.limit ? ' – ' + t('cardToast',{m:money(creditStats().available)}) : ''));
+    });
+}
+
+/* ================= Credit card ================= */
+function sameDayNextMonth(s){ const d = toD(s); let y = d.getFullYear(), m = d.getMonth()+2; if(m>12){ m=1; y++; } return y+'-'+pad(m)+'-'+pad(Math.min(d.getDate(), daysInMonth(y,m))); }
+function creditStats(){
+  const limit = Number(S.credit.limit) || 0;
+  const creditIds = new Set(S.dues.filter(d => d.type==='credit').map(d => d.id));
+  // Credit Installments: whatever is still unpaid is held on the card
+  const instHeld = S.dues.filter(d => d.type==='credit' && !d.done).reduce((a,d) => a + (d.total ? remainingCount(d) : 1) * d.amount, 0);
+  // One-off card purchases and card payments, in date order, never below zero
+  const events = [
+    ...S.credit.entries.filter(e => e.kind==='charge').map(e => ({date:e.date, v:+e.amount})),
+    ...S.expenses.filter(e => e.app==='credit' && !(e.dueId && creditIds.has(e.dueId))).map(e => ({date:e.date, v:-e.amount}))
+  ].sort((a,b) => a.date.localeCompare(b.date));
+  let bal = 0; events.forEach(e => { bal = Math.max(0, bal + e.v); });
+  const used = instHeld + bal;
+  return { limit, used, available: limit - used, instHeld, oneOff: bal };
+}
+function creditMini(){
+  if(!(S.credit.limit > 0)) return '';
+  const c = creditStats();
+  return `<button class="ccmini" data-tab="credit"><span class="chip"></span><span class="m"><small>${t('creditMini')}</small><b class="num">${money(c.available)}</b> <small style="display:inline" class="num">${t('ofLimit',{l:money(c.limit)})}</small></span><span class="chev">${I.next}</span></button>`;
+}
+function creditActivity(){
+  const creditIds = new Set(S.dues.filter(d => d.type==='credit').map(d => d.id));
+  return [
+    ...S.credit.entries.filter(e => e.kind==='charge').map(e => ({date:e.date, title:e.note || t('aPurchase'), sub:e.payee||'', v:-e.amount, del:'chg:'+e.id})),
+    ...S.dues.filter(d => d.type==='credit').map(d => ({date:d.createdAt || d.dueDate, title:d.name, sub:d.total ? t('aInstBuy',{n:num(d.total)}) : t('inst'), v:-(d.total ? d.total*d.amount : d.amount)})),
+    ...S.expenses.filter(e => e.app==='credit' || (e.dueId && creditIds.has(e.dueId))).map(e => ({date:e.date,
+        title: (e.dueId && creditIds.has(e.dueId)) ? e.note : t('aPayment'),
+        sub: (e.seq && e.total) ? t('payN',{a:num(e.seq), b:num(e.total)}) : '', v:+e.amount}))
+  ].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 40);
+}
+function viewCredit(){
+  const c = creditStats();
+  if(!(c.limit > 0)) return `
+    <section class="cc"><div class="chip"></div><div class="cc-name">${t('creditTitle')}</div>
+      <p class="sub" style="margin-top:10px;line-height:1.5">${t('limitHint')}</p>
+      <div class="cc-actions"><button class="cc-a2" data-act="editLimit">${t('setLimit')}</button></div></section>`;
+  const pct = Math.min(100, Math.max(0, c.used / c.limit * 100));
+  const inst = S.dues.filter(d => d.type==='credit' && !d.done).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+  const act = creditActivity();
+  return `
+  <section class="cc">
+    <div class="cc-top"><div class="chip"></div><button class="iconbtn" style="background:rgba(255,255,255,.12);color:#EEF0F7;width:auto;padding:0 14px;font-size:.85rem" data-act="editLimit">${t('editLimit')}</button></div>
+    <div class="lbl">${t('available')}</div>
+    <div class="big num ${c.available<0?'neg':''}">${num(c.available)}<span class="cur">${esc(curLabel())}</span></div>
+    <div class="sub num">${c.available<0 ? t('overLimit') : t('ofLimit',{l:money(c.limit)})}</div>
+    <div class="usebar"><i style="width:${pct}%"></i></div>
+    <div class="usetxt num"><span>${t('usedM',{m:money(c.used)})}</span><span>${num(Math.round(pct))}%</span></div>
+    <div class="cc-actions">
+      <button class="cc-a1" data-act="cardBuy">${t('cardBuy')}</button>
+      <button class="cc-a2" data-act="payCard">${t('payCard')}</button>
+    </div>
+  </section>
+  ${inst.length ? `<h2>${t('cardOnInst')}</h2>${inst.map(dueCard).join('')}` : ''}
+  <h2>${t('activity')}</h2>
+  ${act.length ? `<div class="ledger">${act.map(a => `<div class="row">
+      <div class="r-main"><div class="r-t">${esc(a.title)}</div><div class="r-s num">${fmtDate(a.date)}${a.sub ? ' – ' + esc(a.sub) : ''}</div></div>
+      <div class="r-a num ${a.v<0?'minus':'plus'}">${a.v<0?'−':'+'}${money(Math.abs(a.v))}</div>
+      ${a.del ? `<button class="x" data-del="${a.del}" aria-label="${t('del')}">${I.x}</button>` : ''}
+    </div>`).join('')}</div>` : `<p class="hint">${t('noActivity')}</p>`}`;
+}
+function limitSheet(){
+  openSheet(`<h3>${t('limit')}</h3><p class="sheet-sub">${t('limitHint')}</p>
+    <label class="field"><span>${t('limit')} (${esc(curLabel())})</span><input name="limit" type="number" inputmode="decimal" step="any" min="0" value="${S.credit.limit||''}" class="num"></label>
+    ${btns()}`, f => {
+      const v = parseFloat(f.limit); if(!(v>0)) return formErr(t('amountErr'));
+      S.credit.limit = v; save(); render(); toast(t('limitSaved'));
+    });
+}
+function cardBuySheet(){
+  const f = openSheet(`<h3>${t('cardBuy')}</h3>
+    ${amtField('', t('buyTotal'))}
+    <label class="field"><span>${t('expFor')}</span><input name="note" placeholder="${t('dueNamePh')}"></label>
+    <div class="two">
+      <label class="field"><span>${t('payee')}</span><input name="payee" list="payees" placeholder="${t('payeePh')}"></label>
+      <label class="field"><span>${t('date')}</span><input name="date" type="date" value="${today()}"></label>
+    </div>
+    <div class="countbox">
+      <label class="field"><span>${t('months')}</span><input name="months" type="number" inputmode="numeric" min="1" step="1" value="1" class="num"></label>
+      <div class="quick">${[1,3,6,12,24].map(n => `<button type="button" data-count="${n}" data-target="input[name=months]" class="num">${num(n)}</button>`).join('')}</div>
+      <div class="firstbox" style="display:none">
+        <label class="field"><span>${t('firstDate')}</span><input name="first" type="date" value="${sameDayNextMonth(today())}"></label>
+        <p class="hint num permonth" style="margin:-6px 0 12px"></p>
+      </div>
+      <p class="hint" style="margin:-4px 0 12px;font-size:.82rem">${t('monthsHint')}</p>
+    </div>
+    ${payeeList()}${btns()}`, fd => {
+      const amount = parseFloat(fd.amount); if(!(amount>0)) return formErr(t('amountErr'));
+      const n = Math.max(1, parseInt(fd.months,10) || 1);
+      if(!fd.date) return formErr(t('dateErr'));
+      if(n === 1){
+        S.credit.entries.push({id:uid(), kind:'charge', amount, note:fd.note.trim(), payee:fd.payee.trim(), date:fd.date});
+      } else {
+        if(!fd.first) return formErr(t('dateErr'));
+        S.dues.push({id:uid(), createdAt:fd.date, type:'credit', name:fd.note.trim() || t('aPurchase'), amount:+(amount/n).toFixed(2),
+          dueDate:fd.first, repeat:'monthly', total:n, paidCount:0, payee:fd.payee.trim(), app:'credit', appCustom:'', notes:'',
+          anchorDay: toD(fd.first).getDate(), done:false, paidOn:null});
+      }
+      save(); render(); toast(t('cardToast',{m:money(creditStats().available)}));
+    });
+  const mo = f.querySelector('input[name=months]'), amt = f.querySelector('input[name=amount]'), box = f.querySelector('.firstbox'), pm = f.querySelector('.permonth');
+  const upd = () => { const n = parseInt(mo.value,10)||1, a = parseFloat(amt.value)||0; box.style.display = n>1 ? 'block' : 'none'; pm.textContent = n>1 && a>0 ? t('perMonth',{m:money(+(a/n).toFixed(2))}) : ''; };
+  mo.addEventListener('input', upd); amt.addEventListener('input', upd);
+}
+function payCardSheet(){
+  const c = creditStats();
+  openSheet(`<h3>${t('payCardTitle')}</h3><p class="sheet-sub">${t('payCardSub')}</p>
+    <div class="two">${amtField(c.oneOff > 0 ? +c.oneOff.toFixed(2) : '')}
+      <label class="field"><span>${t('date')}</span><input name="date" type="date" value="${today()}"></label></div>
+    ${btns()}`, f => {
+      const amount = parseFloat(f.amount); if(!(amount>0)) return formErr(t('amountErr'));
+      if(!f.date) return formErr(t('dateErr'));
+      S.expenses.push({id:uid(), amount, note:t('cardPayNote'), type:'credit', payee:'', app:'credit', appCustom:'', date:f.date});
+      save(); render(); toast(t('cardToast',{m:money(creditStats().available)}));
+    });
+}
+
+/* ================= Receipts (image + PDF) ================= */
+async function buildReceipt(key){
+  const p = peopleFor(ui.month).find(x => x.key===key); if(!p) return null;
+  try{ await Promise.all([document.fonts.load('600 40px "Readex Pro"'), document.fonts.load('400 30px "Readex Pro"')]); }catch(e){}
+  const rtl = isAr(), W = 1080, P = 72, ROW = 118, HEAD = 360;
+  const H = HEAD + 70 + p.items.length * ROW + 40 + 170 + 130;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const FF = '"Readex Pro", -apple-system, "Segoe UI", "Geeza Pro", Tahoma, sans-serif';
+  x.direction = rtl ? 'rtl' : 'ltr';
+  const S0 = rtl ? W-P : P, E0 = rtl ? P : W-P;
+  const txt = (s, at, y, size, weight, color, align) => { x.font = `${weight} ${size}px ${FF}`; x.fillStyle = color; x.textAlign = align; x.fillText(s, at, y); };
+  const fit = (s, size, weight, maxW) => { x.font = `${weight} ${size}px ${FF}`; if(x.measureText(s).width <= maxW) return s; let a=[...s]; while(a.length && x.measureText(a.join('')+'…').width > maxW) a.pop(); return a.join('')+'…'; };
+
+  // paper
+  x.fillStyle = '#FFFFFF'; x.fillRect(0,0,W,H);
+  // banknote header
+  const g = x.createLinearGradient(0,0,W,HEAD); g.addColorStop(0,'#1E4D3C'); g.addColorStop(1,'#14392C');
+  x.fillStyle = g; x.fillRect(0,0,W,HEAD);
+  x.save(); x.beginPath(); x.rect(0,0,W,HEAD); x.clip();
+  x.strokeStyle = 'rgba(201,162,39,.16)'; x.lineWidth = 2;
+  const cx = rtl ? 90 : W-90;
+  for(let r=24; r<520; r+=20){ x.beginPath(); x.arc(cx, -40, r, 0, Math.PI*2); x.stroke(); }
+  x.restore();
+  x.setLineDash([8,8]); x.strokeStyle = 'rgba(201,162,39,.55)'; x.lineWidth = 2;
+  x.strokeRect(22,22,W-44,HEAD-44); x.setLineDash([]);
+
+  txt(t('rTitle'), S0, 110, 32, 400, 'rgba(244,239,217,.85)', 'start');
+  txt(monthName(ui.month), E0, 110, 32, 500, '#D9B441', 'end');
+  txt(fit(p.name, 72, 600, W-2*P), S0, 210, 72, 600, '#F4EFD9', 'start');
+  if(S.settings.myName) txt(fit(t('rFrom',{n:S.settings.myName}), 32, 400, W-2*P), S0, 275, 32, 400, 'rgba(244,239,217,.8)', 'start');
+
+  // rows
+  let y = HEAD + 70;
+  p.items.forEach((it, i) => {
+    const title = it.note || typeName(it.type);
+    const amt = money(it.amount);
+    x.font = `600 36px ${FF}`; const aw = x.measureText(amt).width;
+    txt(fit(title, 36, 500, W-2*P-aw-40), S0, y + 40, 36, 500, '#13231D', 'start');
+    txt(amt, E0, y + 40, 36, 600, '#13231D', 'end');
+    const sub = [fmtDate(it.date), appName(it.app, it.appCustom), typeName(it.type), (it.seq && it.total) ? t('payN',{a:num(it.seq), b:num(it.total)}) : ''].filter(Boolean).join('  ·  ');
+    txt(fit(sub, 26, 400, W-2*P), S0, y + 84, 26, 400, '#5B6B64', 'start');
+    if(i < p.items.length-1){ x.fillStyle = '#E3ECE6'; x.fillRect(P, y + ROW - 8, W-2*P, 2); }
+    y += ROW;
+  });
+
+  // total
+  y += 30;
+  x.fillStyle = '#EEF3EF'; x.beginPath(); x.roundRect ? x.roundRect(P-20, y, W-2*P+40, 140, 24) : x.rect(P-20, y, W-2*P+40, 140); x.fill();
+  txt(t('rTotal'), S0, y + 85, 34, 500, '#13231D', 'start');
+  txt(money(p.total), E0, y + 90, 52, 600, '#14392C', 'end');
+  y += 140;
+
+  // footer
+  txt(t('rFooter',{d: new Date().toLocaleDateString(L(), {day:'numeric', month:'long', year:'numeric'})}), W/2, y + 80, 24, 400, '#7A8A83', 'center');
+
+  const png = await new Promise(r => c.toBlob(r, 'image/png'));
+  const jpg = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  const pdf = await jpegToPdf(jpg, W, H);
+  const base = `receipt-${p.name.replace(/[^\p{L}\p{N}]+/gu,'-')}-${ui.month}`;
+  return { name:p.name, png, pdf, pngName:base+'.png', pdfName:base+'.pdf' };
+}
+
+// Wraps a JPEG in a one-page PDF (no external library needed)
+async function jpegToPdf(jpgBlob, w, h){
+  const img = new Uint8Array(await jpgBlob.arrayBuffer());
+  const pw = 595.28, ph = +(pw * h / w).toFixed(2);
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = v => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n${body}\nendobj\n`); };
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+  const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(4, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  offs[5] = len;
+  push(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);
+  push(img); push('\nendstream\nendobj\n');
+  const xref = len;
+  let xr = 'xref\n0 6\n0000000000 65535 f \n';
+  for(let i = 1; i <= 5; i++) xr += String(offs[i]).padStart(10,'0') + ' 00000 n \n';
+  push(xr + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+
+let currentReceipt = null;
+async function receiptSheet(key){
+  openSheet(`<h3>${t('making')}</h3>`, null);
+  const r = await buildReceipt(key);
+  if(!r || !wrap.classList.contains('open')) return;
+  currentReceipt = r;
+  const url = URL.createObjectURL(r.png); sheetUrls.push(url);
+  sheet.querySelector('form').innerHTML = `<h3>${t('receiptFor',{p:esc(r.name)})}</h3>
+    <img class="preview" src="${url}" alt="${t('receiptFor',{p:esc(r.name)})}">
+    <div class="sheet-btns" style="flex-wrap:wrap">
+      <button type="button" class="btn primary" data-share="png">${I.share}${t('shareImg')}</button>
+      <button type="button" class="btn primary" data-share="pdf">${I.share}${t('sharePdf')}</button>
+    </div>
+    <div class="sheet-btns"><button type="button" class="btn ghost" data-act="close">${t('cancel')}</button></div>`;
+}
+async function shareFile(blob, name){
+  const file = new File([blob], name, {type: blob.type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }
+    catch(e){ if(e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ================= Calendar (.ics) ================= */
+function icsEsc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); }
+function addToCalendar(id){
+  const d = S.dues.find(x => x.id===id); if(!d) return;
+  const start = d.dueDate.replace(/-/g,'');
+  const endD = toD(d.dueDate); endD.setDate(endD.getDate()+1);
+  const end = toS(endD).replace(/-/g,'');
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  let rr = {weekly:'RRULE:FREQ=WEEKLY', monthly:'RRULE:FREQ=MONTHLY', yearly:'RRULE:FREQ=YEARLY'}[d.repeat];
+  if(rr && d.total) rr += ';COUNT=' + Math.max(1, remainingCount(d));
+  const title = `${d.name}: ${money(d.amount)}`;
+  const desc = [payLine(d.payee, d.app, d.appCustom).replace(/&amp;/g,'&'), d.notes].filter(Boolean).join('\n');
+  const lines = [
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Dues//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'BEGIN:VEVENT', `UID:${d.id}@my-dues`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`,
+    `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc)}`, rr,
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(title)}`,'TRIGGER:-PT15H','END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(title)}`,'TRIGGER:PT9H','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'
+  ].filter(Boolean).join('\r\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines);
+  a.download = (d.name.replace(/[^\p{L}\p{N}]+/gu,'-') || 'due') + '.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ================= Backup ================= */
+function exportData(){
+  const blob = new Blob([JSON.stringify({app:'my-dues', version:2, exported:new Date().toISOString(), data:S}, null, 2)], {type:'application/json'});
+  shareFile(blob, `my-dues-backup-${today()}.json`);
+}
+document.getElementById('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  try{
+    const j = JSON.parse(await file.text());
+    if(j.app !== 'my-dues' || !j.data || !Array.isArray(j.data.dues)) throw 0;
+    S = migrate(j.data); save(); render(); toast(t('imported'));
+  }catch(err){ toast(t('badFile')); }
+});
+
+/* ================= Toast ================= */
+let tt;
+function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+
+/* ================= Events ================= */
+function deleteEntry(kind, id){
+  if(kind === 'chg'){
+    if(!confirm(t('confirmDel'))) return;
+    S.credit.entries = S.credit.entries.filter(x => x.id !== id); save(); render(); toast(t('deleted')); return;
+  }
+  if(kind === 'inc'){
+    if(!confirm(t('confirmDel'))) return;
+    S.incomes = S.incomes.filter(x => x.id !== id); save(); render(); toast(t('deleted')); return;
+  }
+  const e = S.expenses.find(x => x.id === id); if(!e) return;
+  const d = e.dueId && S.dues.find(z => z.id === e.dueId);
+  const canUndo = d && e.prevDueDate && (d.paidCount||0) > 0 &&
+    !S.expenses.some(x => x.dueId === d.id && x.id !== e.id && (x.date > e.date || (x.date === e.date && x.prevDueDate > e.prevDueDate)));
+  if(!confirm(canUndo ? t('confirmUndo',{n:d.name}) : t('confirmDel'))) return;
+  S.expenses = S.expenses.filter(x => x.id !== id);
+  if(canUndo){ d.paidCount = Math.max(0, (d.paidCount||0) - 1); d.dueDate = e.prevDueDate; d.done = false; d.paidOn = null; save(); render(); toast(t('undone',{n:d.name})); }
+  else { save(); render(); toast(t('deleted')); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.tab){ ui.tab = b.dataset.tab; if(ui.tab==='home') ui.month = today().slice(0,7); render(); scrollTo(0,0); return; }
+  if(b.dataset.filter){ ui.filter = b.dataset.filter; render(); return; }
+  if(b.dataset.pay) return paySheet(b.dataset.pay);
+  if(b.dataset.ics) return addToCalendar(b.dataset.ics);
+  if(b.dataset.edit) return dueSheet(b.dataset.edit);
+  if(b.dataset.receipt) return receiptSheet(b.dataset.receipt);
+  if(b.dataset.share && currentReceipt){ const r = currentReceipt; return b.dataset.share==='png' ? shareFile(r.png, r.pngName) : shareFile(r.pdf, r.pdfName); }
+  if(b.dataset.count){ const inp = b.form && b.form.querySelector(b.dataset.target || 'input[name=total]'); if(inp){ inp.value = b.dataset.count; inp.dispatchEvent(new Event('input')); } return; }
+  if(b.dataset.del){ const [kind, id] = b.dataset.del.split(':'); return deleteEntry(kind, id); }
+  switch(b.dataset.act){
+    case 'lang': S.settings.lang = isAr() ? 'en' : 'ar'; save(); render(); break;
+    case 'setLang': S.settings.lang = b.dataset.v; save(); render(); break;
+    case 'prevM': ui.month = shiftMonth(ui.month,-1); render(); break;
+    case 'nextM': ui.month = shiftMonth(ui.month,1); render(); break;
+    case 'addIncome': incomeSheet(); break;
+    case 'addExpense': expenseSheet(); break;
+    case 'addDue': dueSheet(null); break;
+    case 'editLimit': limitSheet(); break;
+    case 'cardBuy': cardBuySheet(); break;
+    case 'payCard': payCardSheet(); break;
+    case 'close': closeSheet(); break;
+    case 'delDue':
+      if(confirm(t('confirmDelDue'))){ S.dues = S.dues.filter(x => x.id !== b.dataset.id); save(); closeSheet(); render(); toast(t('deleted')); }
+      break;
+    case 'saveSet':
+      S.settings.myName = document.getElementById('setName').value.trim();
+      S.settings.currency = document.getElementById('setCur').value.trim() || 'EGP';
+      S.settings.remindDays = Math.max(0, Math.min(30, parseInt(document.getElementById('setDays').value,10) || 0));
+      save(); render(); toast(t('saved')); break;
+    case 'export': exportData(); break;
+    case 'import': document.getElementById('importFile').click(); break;
+    case 'reset':
+      if(confirm(t('confirmReset'))){ const lang = S.settings.lang; S = defaults(); S.settings.lang = lang; save(); render(); toast(t('erased')); }
+      break;
+  }
+});
+
+document.addEventListener('visibilitychange', () => { if(!document.hidden && !wrap.classList.contains('open')) render(); });
+
+render();
+
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
