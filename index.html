@@ -127,6 +127,25 @@ h2{font-size:1.05rem;font-weight:600;margin:26px 2px 10px}
 [dir=rtl] .ccmini .chev{transform:scaleX(-1)}
 .r-a.minus{color:var(--late)}
 
+/* Expected list */
+.exp-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 2px 8px}
+.exp-head h2{margin:0}
+.exp-head span{color:var(--muted);font-size:.88rem}
+.st{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;flex-shrink:0}
+.st svg{width:15px;height:15px}
+.st.paid{background:var(--ok-bg);color:var(--ok)}
+.st.wait{border:2px solid var(--line)}
+.st.late{background:var(--late-bg);color:var(--late);font-weight:700;font-size:.85rem}
+.row.is-paid .r-t{color:var(--muted)}
+.row .mini{height:32px;padding:0 10px;border-radius:10px;background:var(--primary);color:var(--primary-ink);font-size:.8rem;font-weight:500;white-space:nowrap}
+.pbar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;margin:4px 2px 10px}
+.pbar i{display:block;height:100%;background:var(--ok)}
+.pstat{display:inline-block;font-size:.74rem;padding:1px 8px;border-radius:9px;margin-inline-start:6px;vertical-align:1px}
+.pstat.ok{background:var(--ok-bg);color:var(--ok)}
+.pstat.wait{background:var(--soon-bg);color:var(--soon)}
+.pstat.late{background:var(--late-bg);color:var(--late)}
+.p-section{padding:8px 16px 2px;font-size:.8rem;color:var(--muted);font-weight:500}
+
 /* Where it went */
 .split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--chip);margin-bottom:14px}
 .split i{display:block;height:100%}
@@ -205,6 +224,7 @@ h2{font-size:1.05rem;font-weight:600;margin:26px 2px 10px}
 .person .p-sub{color:var(--muted);font-size:.84rem}
 .person .p-tot{font-weight:600;font-size:1.1rem;white-space:nowrap}
 .person .chev{width:18px;height:18px;color:var(--muted);transition:transform .15s}
+.person .chev svg{width:18px;height:18px;display:block}
 .person[open] .chev{transform:rotate(90deg)}
 [dir=rtl] .person .chev{transform:scaleX(-1)}
 [dir=rtl] .person[open] .chev{transform:scaleX(-1) rotate(90deg)}
@@ -375,7 +395,12 @@ const T = {
   payCardTitle:'Pay the credit card', payCardSub:'Comes off this month’s budget and adds back to what’s available on the card.',
   aPurchase:'Card purchase', aInstBuy:'Bought on {n} months', aPayment:'Card payment', overLimit:'Over the limit',
   cardPayNote:'Credit card payment', cardToast:'Card available: {m}', creditMini:'Credit card available',
-  limitSaved:'Limit saved', perPay:'Amount each time', totalPrice:'Total price', inst:'Installment'
+  limitSaved:'Limit saved', perPay:'Amount each time', totalPrice:'Total price', inst:'Installment',
+  expectedIn:'Expected in {m}', paidOfTotal:'Paid {a} of {b}', nothingExpected:'Nothing scheduled for this month.',
+  allPaid:'All paid', nLeft:'{n} left', lateTag:'Late', paidTag:'Paid', otherPays:'Other payments',
+  peopleHint2:'What you’re expected to pay each person this month, and what you’ve paid. Tap a name for details and a receipt.',
+  noPeople2:'Nobody to pay this month. Fill in “Pay to” on your dues and deductions and they’ll show here.',
+  expectedLbl:'Expected', paidLbl:'Paid', remainingLbl:'Remaining'
  },
  ar:{
   appName:'مستحقاتي', tabHome:'الملخص', tabDues:'المستحقات', tabPeople:'الأشخاص', tabHist:'السجل', tabSet:'الإعدادات', tabCredit:'الكريدت',
@@ -428,7 +453,12 @@ const T = {
   payCardTitle:'سداد كارت الكريدت', payCardSub:'يتخصم من ميزانية الشهر ويرجع للمتاح على الكارت.',
   aPurchase:'شراء بالكارت', aInstBuy:'تقسيط على {n} شهور', aPayment:'سداد الكارت', overLimit:'تجاوزت الحد',
   cardPayNote:'سداد كارت الكريدت', cardToast:'المتاح في الكارت: {m}', creditMini:'المتاح في كارت الكريدت',
-  limitSaved:'تم حفظ الحد', perPay:'المبلغ كل مرة', totalPrice:'السعر الكلي', inst:'قسط'
+  limitSaved:'تم حفظ الحد', perPay:'المبلغ كل مرة', totalPrice:'السعر الكلي', inst:'قسط',
+  expectedIn:'المتوقع في {m}', paidOfTotal:'مدفوع {a} من {b}', nothingExpected:'لا يوجد شيء مجدول لهذا الشهر.',
+  allPaid:'اتدفع كله', nLeft:'باقي {n}', lateTag:'متأخر', paidTag:'مدفوع', otherPays:'مدفوعات أخرى',
+  peopleHint2:'المفروض تدفع كام لكل شخص الشهر ده، ودفعت كام. اضغط على الاسم للتفاصيل والإيصال.',
+  noPeople2:'لا يوجد أحد للدفع له هذا الشهر. اكتب "الدفع إلى" في المستحقات والخصومات وهيظهروا هنا.',
+  expectedLbl:'المتوقع', paidLbl:'المدفوع', remainingLbl:'المتبقي'
  }
 };
 
@@ -535,6 +565,43 @@ function payLine(p, key, custom){
 const openDues = () => S.dues.filter(d => !d.done).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
 const remainingCount = d => d.total ? Math.max(0, d.total - (d.paidCount||0)) : null;
 const personKey = s => (s||'').trim().toLowerCase();
+function monthEnd(m){ const [y,mm] = m.split('-').map(Number); return m+'-'+pad(daysInMonth(y,mm)); }
+// Every future payment date of a due between start and end (inclusive)
+function occurrencesIn(d, start, end){
+  if(d.done) return [];
+  const out = []; const tmp = {...d}; let date = d.dueDate, seq = (d.paidCount||0)+1;
+  let left = d.repeat==='none' ? 1 : (d.total ? remainingCount(d) : Infinity), guard = 0;
+  while(left > 0 && date <= end && guard++ < 600){
+    if(date >= start) out.push({date, seq, first: date === d.dueDate});
+    left--; seq++;
+    if(d.repeat==='none') break;
+    tmp.dueDate = date; date = nextDate(tmp);
+  }
+  return out;
+}
+// The month a payment belongs to: a due's payment counts for the month it was due, even if paid early or late
+const forMonth = e => (e.prevDueDate || e.date).slice(0,7);
+// Everything expected in month m: dues already paid for that month + dues still to pay (late ones included for the current month)
+function expectedFor(m){
+  const isNow = m === today().slice(0,7);
+  const items = [];
+  S.expenses.filter(e => e.dueId && e.prevDueDate && forMonth(e) === m).forEach(e => {
+    items.push({paid:true, date:e.prevDueDate, paidDate:e.date, name:e.note, amount:+e.amount, type:e.type, payee:e.payee, app:e.app, appCustom:e.appCustom, seq:e.seq, total:e.total, exp:e});
+  });
+  openDues().forEach(d => occurrencesIn(d, isNow ? '0000-01-01' : m+'-01', monthEnd(m)).forEach(o => {
+    items.push({paid:false, late:o.date < today(), date:o.date, name:d.name, amount:+d.amount, type:d.type, payee:d.payee, app:d.app, appCustom:d.appCustom, seq:d.total ? o.seq : null, total:d.total, due:d, canPay:o.first});
+  }));
+  return items.sort((a,b) => a.date.localeCompare(b.date));
+}
+function expRow(it){
+  const bits = [fmtDate(it.date)];
+  if(it.seq && it.total) bits.push(t('payN',{a:num(it.seq), b:num(it.total)}));
+  const pl = payLine(it.payee, it.app, it.appCustom); if(pl) bits.push(pl);
+  const icon = it.paid ? `<span class="st paid">${I.check}</span>` : it.late ? `<span class="st late">!</span>` : `<span class="st wait"></span>`;
+  const right = it.paid ? `<div class="r-a num">${money(it.amount)}</div>`
+    : `<div style="text-align:end"><div class="r-a num">${money(it.amount)}</div>${it.canPay ? `<button class="mini" data-pay="${it.due.id}" style="margin-top:4px">${t('markPaid')}</button>` : ''}</div>`;
+  return `<div class="row ${it.paid?'is-paid':''}">${icon}<div class="r-main"><div class="r-t">${esc(it.name)}${tchip(it.type)}</div><div class="r-s num">${bits.join(' – ')}</div></div>${right}</div>`;
+}
 
 const ui = { tab:'home', month: today().slice(0,7), filter:'all' };
 
@@ -604,8 +671,11 @@ function viewHome(){
   const inc = sum(S.incomes.filter(x => x.date.slice(0,7)===m));
   const exp = sum(monthExp);
   const left = inc - exp;
-  const pending = openDues().filter(d => d.dueDate.slice(0,7)===m || (isNow && d.dueDate < m+'-01'));
-  const pendSum = sum(pending);
+  const expected = expectedFor(m);
+  const pendSum = expected.filter(x => !x.paid).reduce((a,x) => a + x.amount, 0);
+  const expTotal = expected.reduce((a,x) => a + x.amount, 0), expPaid = expTotal - pendSum;
+  const expectedHtml = `<div class="exp-head"><h2>${t('expectedIn',{m:monthName(m)})}</h2>${expected.length ? `<span class="num">${t('paidOfTotal',{a:money(expPaid), b:money(expTotal)})}</span>` : ''}</div>
+    ${expected.length ? `<div class="pbar"><i style="width:${expTotal ? expPaid/expTotal*100 : 0}%"></i></div><div class="ledger">${expected.map(expRow).join('')}</div>` : `<p class="hint">${t('nothingExpected')}</p>`}`;
 
   const open = openDues();
   const attention = open.filter(d => ['late','soon'].includes(status(d)));
@@ -639,11 +709,9 @@ function viewHome(){
   </section>
   ${creditMini()}
 
-  <h2>${t('attention')}</h2>
-  ${attention.length ? attention.map(dueCard).join('') : `<div class="allclear">${I.check.replace('<svg','<svg width="22" height="22"')}<span>${t('allClear')}</span></div>`}
-
-  <h2>${t('upcoming')}</h2>
-  ${upcoming.length ? upcoming.map(dueCard).join('') : `<p class="hint">${S.dues.length ? t('nothingUp') : t('noDues')}</p>`}
+  ${expectedHtml}
+  ${isNow ? `<h2>${t('attention')}</h2>
+  ${attention.length ? attention.map(dueCard).join('') : `<div class="allclear">${I.check.replace('<svg','<svg width="22" height="22"')}<span>${t('allClear')}</span></div>`}` : ''}
   ${where}`;
 }
 
@@ -671,14 +739,23 @@ function viewDues(){
 /* People: group this month's payments by "Pay to" */
 function peopleFor(m){
   const map = new Map();
-  S.expenses.filter(x => x.date.slice(0,7)===m && x.payee && x.payee.trim()).forEach(x => {
-    const k = personKey(x.payee);
-    if(!map.has(k)) map.set(k, {key:k, name:x.payee.trim(), items:[]});
-    map.get(k).items.push(x);
+  const get = name => { const k = personKey(name); if(!map.has(k)) map.set(k, {key:k, name:name.trim(), items:[], expected:[], extra:[]}); return map.get(k); };
+  // what was actually paid for this month (receipt items)
+  S.expenses.filter(x => forMonth(x)===m && x.payee && x.payee.trim()).forEach(x => {
+    const p = get(x.payee); p.items.push(x); if(!x.dueId) p.extra.push(x);
   });
+  // what was expected from dues (paid + still to pay)
+  expectedFor(m).filter(x => x.payee && x.payee.trim()).forEach(x => get(x.payee).expected.push(x));
   const list = [...map.values()];
-  list.forEach(p => { p.items.sort((a,b) => a.date.localeCompare(b.date)); p.total = sum(p.items); });
-  return list.sort((a,b) => b.total - a.total);
+  list.forEach(p => {
+    p.items.sort((a,b) => a.date.localeCompare(b.date));
+    p.total = sum(p.items);
+    p.expTotal = p.expected.reduce((a,x) => a + x.amount, 0) + sum(p.extra);
+    p.unpaid = p.expected.filter(x => !x.paid);
+    p.left = p.unpaid.reduce((a,x) => a + x.amount, 0);
+    p.late = p.unpaid.some(x => x.late);
+  });
+  return list.sort((a,b) => b.expTotal - a.expTotal);
 }
 function unpaidFor(key, m){
   const isNow = m === today().slice(0,7);
@@ -692,22 +769,29 @@ function itemLine(x){
 }
 function viewPeople(){
   const list = peopleFor(ui.month);
-  if(!list.length) return monthBar() + `<p class="hint">${t('noPeople')}</p>`;
-  return monthBar() + `<p class="hint" style="margin-bottom:12px">${t('peopleHint')}</p>` + list.map(p => {
-    const un = unpaidFor(p.key, ui.month);
+  if(!list.length) return monthBar() + `<p class="hint">${t('noPeople2')}</p>`;
+  return monthBar() + `<p class="hint" style="margin-bottom:12px">${t('peopleHint2')}</p>` + list.map(p => {
+    const status = !p.unpaid.length ? `<span class="pstat ok">✓ ${t('allPaid')}</span>`
+      : p.late ? `<span class="pstat late">${t('lateTag')}</span>`
+      : `<span class="pstat wait num">${t('nLeft',{n:num(p.unpaid.length)})}</span>`;
+    const pct = p.expTotal ? Math.min(100, p.total / p.expTotal * 100) : 0;
     return `<details class="person">
       <summary>
         <span class="avatar">${esc([...p.name][0].toUpperCase())}</span>
-        <span class="p-main"><span class="p-name">${esc(p.name)}</span><br><span class="p-sub num">${p.items.length===1 ? t('payments1') : t('paymentsN',{n:num(p.items.length)})}</span></span>
-        <span class="p-tot num">${money(p.total)}</span>
+        <span class="p-main"><span class="p-name">${esc(p.name)}</span>${status}<br><span class="p-sub num">${t('paidOfTotal',{a:money(p.total), b:money(p.expTotal)})}</span>
+          <span class="pbar" style="display:block;margin:6px 0 0"><i style="width:${pct}%"></i></span></span>
         <span class="chev">${I.next}</span>
       </summary>
       <div class="p-body">
-        ${p.items.map(x => `<div class="row"><div class="r-main"><div class="r-t">${esc(x.note || typeName(x.type))}${tchip(x.type)}</div><div class="r-s num">${itemLine(x)}</div></div><div class="r-a num">${money(x.amount)}</div></div>`).join('')}
+        ${p.expected.map(expRow).join('')}
+        ${p.extra.length ? `<div class="p-section">${t('otherPays')}</div>` + p.extra.map(x => expRow({paid:true, date:x.date, name:x.note || typeName(x.type), amount:+x.amount, type:x.type, app:x.app, appCustom:x.appCustom})).join('') : ''}
       </div>
       <div class="p-foot">
-        ${un.length ? `<div class="unpaid num">${t('notYet',{m:money(sum(un))})}</div>` : ''}
-        <button class="btn primary wide" data-receipt="${esc(p.key)}">${I.receipt}${t('makeReceipt')}</button>
+        <div class="note-grid num" style="color:var(--ink);border-top:0;margin:0 0 12px;padding:0">
+          <div><small style="color:var(--muted)">${t('expectedLbl')}</small><b>${money(p.expTotal)}</b></div>
+          <div><small style="color:var(--muted)">${t('remainingLbl')}</small><b style="color:${p.left ? (p.late ? 'var(--late)' : 'var(--soon)') : 'var(--ok)'}">${money(p.left)}</b></div>
+        </div>
+        ${p.items.length ? `<button class="btn primary wide" data-receipt="${esc(p.key)}">${I.receipt}${t('makeReceipt')}</button>` : ''}
       </div>
     </details>`;
   }).join('');
